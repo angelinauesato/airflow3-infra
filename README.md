@@ -1,0 +1,83 @@
+# airflow3-infra — study lab (Airflow 3 + PySpark + Postgres + pgAdmin + MinIO)
+
+Docker stack for studying Airflow 3 and Data Engineering. The `dags/` directory
+is organized **by course/topic**, and each course has its own subdirectory.
+
+## Layout
+
+```
+airflow3-infra/
+├── docker-compose.yaml          # Airflow 3 (api-server, scheduler, dag-processor),
+│                                # Postgres, pgAdmin, MinIO (RustFS), Spark master/worker, pipeline
+├── Dockerfile                   # Airflow base image with Java 21, PySpark, conda-forge PyArrow
+├── requirements.txt             # shared Python dependencies (pip)
+├── .env                         # passwords and keys (never commit)
+├── dags/
+│   └── data-engineering-qa-automated-tests/   # course: Data Engineering — QA and automated tests
+│       └── ptax_quality_dag.py
+├── src/
+│   └── ptax_pipeline/           # pipeline Python package (importable from the DAGs)
+├── tests/                       # pytest suite (runs inside the `pipeline` container)
+├── data/
+│   ├── bronze/ silver/ gold/ quality_results/
+├── logs/                        # Airflow logs
+├── plugins/ scripts/
+└── pyproject.toml               # pytest (pythonpath=src) + ruff/mypy
+```
+
+## Bringing the stack up
+
+```bash
+# from the repository root
+cp .env.example .env       # then edit .env with your own passwords/keys
+docker compose up -d --build
+docker compose ps          # wait until everything is Up (postgres/minio "healthy")
+```
+
+Services and ports:
+
+| Service         | URL                          |
+| --------------- | ---------------------------- |
+| Airflow UI      | http://localhost:8080        |
+| Spark UI        | http://localhost:8081        |
+| pgAdmin         | http://localhost:5050        |
+| MinIO API       | http://localhost:9000        |
+| MinIO Console   | http://localhost:9001        |
+
+Airflow user: `admin` / password in `_AIRFLOW_WWW_USER_PASSWORD` in `.env`.
+
+## Running the course tests
+
+```bash
+docker compose exec pipeline pytest
+# single test:
+docker compose exec pipeline pytest tests/test_dag.py
+# run the DAG without waiting for the schedule:
+docker compose exec airflow-scheduler airflow dags test ptax_quality_pipeline 2026-12-23
+```
+
+## Adding a new course/topic
+
+1. Create `dags/<course-name>/` and put the DAG `.py` files in it.
+2. Reusable Python packages go in `src/` (already on `PYTHONPATH` as
+   `/opt/airflow/project/src`).
+3. Tests go in `tests/`; run `docker compose exec pipeline pytest`.
+
+Airflow scans `dags/` recursively, so any subdirectory works — no compose change
+needed.
+
+## Notes about this machine
+
+- **AMD Phenom II CPU (no AVX/SSE4.2):** PyPI wheels of `numpy>=2` and
+  `pyarrow` die with `Illegal instruction`. That is why the `Dockerfile` builds a
+  conda-forge environment (`/opt/pyarrow-env`) with `pyarrow=14.0.2`,
+  `numpy=1.26.4`, `pandas=2.1.4` and `scipy=1.13.1`, and the compose file puts
+  that `site-packages` on `PYTHONPATH` and `/opt/pyarrow-env/lib` on
+  `LD_LIBRARY_PATH`. Do not bump those to numpy 2.x without testing
+  `import pyarrow`.
+- **MinIO/RustFS:** `MINIO_ROOT_PASSWORD` in `.env` must be at least 8
+  characters, otherwise the `minio` container exits on start.
+- **Disk:** Docker Desktop's VM disk lives in `~/.docker/desktop/vms`. If the
+  `/home` partition is small (as on the machine this was built on), the build
+  can fill it up; consider moving the disk image to a larger disk
+  (`DataFolder` in `~/.docker/desktop/settings-store.json`).

@@ -1,5 +1,17 @@
 .env
+.env.*
+!.env.example
 logs/
 __pycache__/
 *.pyc
 .DS_Store
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+data/bronze/*
+data/silver/*
+data/gold/*
+data/quality_results/*
+!data/**/.gitkeep

@@ -1,0 +1,8 @@
+.git
+.env
+logs
+__pycache__
+*.pyc
+data/silver
+data/gold
+data/quality_results

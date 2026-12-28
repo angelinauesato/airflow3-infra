@@ -10,12 +10,23 @@ x-airflow-common:
     AIRFLOW__CORE__AUTH_MANAGER: airflow.providers.fab.auth_manager.fab_auth_manager.FabAuthManager
     AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: 'true'
     AIRFLOW__CORE__LOAD_EXAMPLES: 'false'
+    AIRFLOW__CORE__EXECUTION_API_SERVER_URL: http://airflow-apiserver:8080/execution/
+    PYTHONPATH: /opt/pyarrow-env/lib/python3.12/site-packages:/opt/airflow/project/src
+    LD_LIBRARY_PATH: /opt/pyarrow-env/lib
+    GX_ANALYTICS_ENABLED: 'false'
+    SPARK_MASTER_URL: spark://spark-master:7077
+    PYSPARK_PYTHON: python3
+    PYSPARK_DRIVER_PYTHON: python3
   volumes:
     - ./dags:/opt/airflow/dags
     - ./logs:/opt/airflow/logs
     - ./plugins:/opt/airflow/plugins
     - ./scripts:/opt/airflow/scripts
-  user: "${AIRFLOW_UID:-50000}:0"
+    - ./src:/opt/airflow/project/src
+    - ./data:/opt/airflow/project/data
+    - ./tests:/opt/airflow/project/tests
+    - ./pyproject.toml:/opt/airflow/project/pyproject.toml
+  user: "0:0"
   depends_on:
     postgres:
       condition: service_healthy
@@ -125,16 +136,21 @@ services:
         su -p -s /bin/bash airflow -c 'airflow db migrate'
         su -p -s /bin/bash airflow -c '
           airflow users create \
-            --username "${_AIRFLOW_WWW_USER_USERNAME:-admin}" \
+            --username "${_AIRFLOW_WWW_USER_USERNAME:?set it in .env}" \
             --firstname "${_AIRFLOW_WWW_USER_FIRSTNAME:-Admin}" \
             --lastname "${_AIRFLOW_WWW_USER_LASTNAME:-User}" \
             --role Admin \
-            --email "${_AIRFLOW_WWW_USER_EMAIL:-admin@example.com}" \
-            --password "${_AIRFLOW_WWW_USER_PASSWORD:-admin}" || \
+            --email "${_AIRFLOW_WWW_USER_EMAIL:?set it in .env}" \
+            --password "${_AIRFLOW_WWW_USER_PASSWORD:?set it in .env}" || \
           airflow users reset-password \
-            --username "${_AIRFLOW_WWW_USER_USERNAME:-admin}" \
-            --password "${_AIRFLOW_WWW_USER_PASSWORD:-admin}"
+            --username "${_AIRFLOW_WWW_USER_USERNAME:?set it in .env}" \
+            --password "${_AIRFLOW_WWW_USER_PASSWORD:?set it in .env}"
         '
+
+  pipeline:
+    <<: *airflow-common
+    working_dir: /opt/airflow/project
+    entrypoint: ["sleep", "infinity"]
 
   airflow-apiserver:
     <<: *airflow-common
@@ -166,3 +182,4 @@ volumes:
   postgres-db-volume:
   pgadmin-data:
   minio-data:
+  
