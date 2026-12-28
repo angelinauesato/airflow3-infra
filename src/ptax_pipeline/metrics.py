@@ -6,7 +6,7 @@ from pathlib import Path
 
 from .observability import Alert, DriftResult, console_alerter, detect_drift, read_history
 from .quality.criticality import Severity
-from .transform import parse_decimal, parse_quote_date
+from .transform import parse_decimal, parse_date
 
 
 def summarize_silver(
@@ -23,7 +23,7 @@ def summarize_silver(
         }
 
     quote_dates = [
-        value if isinstance(value := record.get("quote_date"), date) else parse_quote_date(value)
+        value if isinstance(value := record.get("quote_date"), date) else parse_date(value)
         for record in records
     ]
     sell_rates = [parse_decimal(record.get("sell_rate")) for record in records]

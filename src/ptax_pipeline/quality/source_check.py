@@ -5,7 +5,7 @@ from dataclasses import dataclass, field
 from datetime import date
 
 from ..config import EXPECTED_FIELDS, FRESHNESS_SLA_DAYS, MIN_EXPECTED_ROWS
-from ..transform import TransformError, parse_quote_date
+from ..transform import TransformError, parse_date
 
 
 @dataclass
@@ -111,7 +111,7 @@ def check_freshness(
         )
 
     try:
-        dates = [parse_quote_date(r.get("quote_datetime")) for r in records]
+        dates = [parse_date(r.get("quote_datetime")) for r in records]
     except TransformError as e:
         return CheckResult(
             name="freshness",
