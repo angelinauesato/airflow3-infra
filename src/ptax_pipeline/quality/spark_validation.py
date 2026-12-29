@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from ..config import USD_BRL_MAX, USD_BRL_MIN
 from .criticality import (
     ExpectationResult,
     Severity,
@@ -12,8 +13,6 @@ from .criticality import (
 if TYPE_CHECKING:
     from pyspark.sql import DataFrame
 
-USD_BRL_MIN = 1.0
-USD_BRL_MAX = 10.0
 REQUIRED_COLUMNS = ["quote_date", "buy_rate", "sell_rate", "spread"]
 
 

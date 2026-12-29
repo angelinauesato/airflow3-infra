@@ -49,7 +49,7 @@ so a rule can be promoted or demoted without touching the engine.
 Each run appends a JSON line with the report and metrics to
 `data/quality_results/ptax.jsonl` and emits alerts through the console alerter
 (`ptax_pipeline.observability`); `ptax_pipeline.metrics` adds metric-level alerts
-such as drift. The Airflow DAG (`dags/ptax_quality/ptax_quality_dag.py`) runs the
+such as drift and the sell-rate-average range (both warnings, never blocking). The Airflow DAG (`dags/ptax_quality/ptax_quality_dag.py`) runs the
 same gate in the `validate_quality` task.
 
 ### Prioritising what is critical for the business
