@@ -7,11 +7,17 @@ import pytest
 
 pytest.importorskip("airflow")
 
-# Each course lives in its own directory under dags/.
-_DAG_REL = Path("data-engineering-qa-automated-tests") / "ptax_quality_dag.py"
+# DAGs are discovered by file name anywhere under dags/, so the pipeline folder
+# can be renamed without touching this test.
+_DAG_FILE_NAME = "ptax_quality_dag.py"
 _PROJECT_ROOT = Path(__file__).resolve().parents[1]
-_CANDIDATES = [_PROJECT_ROOT / "dags" / _DAG_REL, Path("/opt/airflow/dags") / _DAG_REL]
-DAG_PATH = next((p for p in _CANDIDATES if p.exists()), _CANDIDATES[0])
+_DAG_ROOTS = [_PROJECT_ROOT / "dags", Path("/opt/airflow/dags")]
+_DAG_MATCHES = [
+    path for root in _DAG_ROOTS if root.exists() for path in sorted(root.rglob(_DAG_FILE_NAME))
+]
+if not _DAG_MATCHES:
+    raise FileNotFoundError(f"{_DAG_FILE_NAME} not found under {_DAG_ROOTS}")
+DAG_PATH = _DAG_MATCHES[0]
 
 
 def _load_dag_module():

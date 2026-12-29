@@ -101,3 +101,26 @@ def test_summary_mentions_gate_verdict() -> None:
         ]
     )
     assert "PASSED" in report.summary()
+
+
+def test_failures_lists_every_failed_result() -> None:
+    failed_blocker = _res("not_null", False, Severity.BLOCKER)
+    failed_warning = _res("range", False, Severity.WARNING)
+    report = ValidationReport(
+        results=[
+            _res("schema", True, Severity.BLOCKER),
+            failed_blocker,
+            failed_warning,
+        ]
+    )
+
+    assert report.failures == [failed_blocker, failed_warning]
+    assert report.passed_gate is False
+
+
+def test_empty_report_is_vacuously_passing() -> None:
+    report = ValidationReport()
+
+    assert report.success_rate == 1.0
+    assert report.passed_gate
+    assert report.failures == []

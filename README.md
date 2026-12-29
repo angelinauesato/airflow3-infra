@@ -3,6 +3,10 @@
 Docker stack for studying Airflow 3 and Data Engineering. The `dags/` directory
 is organized **by course/topic**, and each course has its own subdirectory.
 
+## Course
+
+- [Engenharia de Dados: qualidade de dados e testes automatizados — Alura](https://www.alura.com.br/curso-online-engenharia-de-dados-qualidade-de-dados-e-testes-automatizados)
+
 ## Layout
 
 ```
@@ -13,7 +17,7 @@ airflow3-infra/
 ├── requirements.txt             # shared Python dependencies (pip)
 ├── .env                         # passwords and keys (never commit)
 ├── dags/
-│   └── data-engineering-qa-automated-tests/   # course: Data Engineering — QA and automated tests
+│   └── ptax_quality/            # course: Data Engineering — QA and automated tests
 │       └── ptax_quality_dag.py
 ├── src/
 │   └── ptax_pipeline/           # pipeline Python package (importable from the DAGs)
@@ -58,7 +62,9 @@ docker compose exec airflow-scheduler airflow dags test ptax_quality_pipeline 20
 
 ## Adding a new course/topic
 
-1. Create `dags/<course-name>/` and put the DAG `.py` files in it.
+1. Create `dags/<pipeline-name>/` (e.g. `dags/ptax_quality/`) and put the DAG `.py`
+   files in it. Name the folder after the pipeline (no spaces; prefer underscores),
+   not the course; record the course/topic in this README.
 2. Reusable Python packages go in `src/` (already on `PYTHONPATH` as
    `/opt/airflow/project/src`).
 3. Tests go in `tests/`; run `docker compose exec pipeline pytest`.

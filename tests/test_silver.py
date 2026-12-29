@@ -8,7 +8,7 @@ import pytest
 from ptax_pipeline.ingestion import RawRecord
 from ptax_pipeline.quality.source_check import QualityGateError
 from ptax_pipeline.silver import build_silver, deduplicate, read_bronze_csv, write_silver
-from ptax_pipeline.transform import transform_records
+from ptax_pipeline.transform import TransformError, transform_records
 
 REF = date(2026, 6, 6)
 
@@ -61,6 +61,24 @@ def test_build_silver_block_bad_data_at_gate() -> None:
     bad = [{"buy_price": 5.1}]
     with pytest.raises(QualityGateError):
         _ = build_silver(bad, reference_date=REF)
+
+
+def test_build_silver_report_contains_all_gate_checks() -> None:
+    _, report = build_silver(_raw_ok(), reference_date=REF)
+
+    assert [r.name for r in report.results] == [
+        "schema_drift",
+        "volume",
+        "completeness",
+        "freshness",
+    ]
+
+
+def test_build_silver_skips_gate_when_disabled() -> None:
+    bad = [{"buy_price": 5.1}]
+
+    with pytest.raises(TransformError):
+        _ = build_silver(bad, reference_date=REF, run_gate=False)
 
 
 def test_silver_round_trip_on_disk(tmp_path: Path) -> None:
