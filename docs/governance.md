@@ -82,6 +82,9 @@ pull request:
 4. `pytest --cov=ptax_pipeline` — unit, integration and DAG tests with coverage
    (tests that need Airflow, PySpark or Great Expectations skip automatically when
    the dependency is not installed, via `pytest.importorskip`).
+5. `python scripts/dry_run_silver.py` — dry run of the pipeline up to the Silver
+   layer (source quality gate + bronze → silver transform) on synthetic records,
+   with no network access.
 
 The checks in the pull request are the contract of the repository: lint, types,
 tests, coverage.

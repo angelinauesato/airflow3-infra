@@ -37,3 +37,8 @@ jobs:
         env:
           PYTHONPATH: src
         run: pytest --cov=ptax_pipeline --cov-report=term-missing --cov-report=xml
+
+      - name: Dry run to Silver (synthetic data)
+        env:
+          PYTHONPATH: src
+        run: python scripts/dry_run_silver.py
