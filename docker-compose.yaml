@@ -22,6 +22,7 @@ x-airflow-common:
     - ./logs:/opt/airflow/logs
     - ./plugins:/opt/airflow/plugins
     - ./scripts:/opt/airflow/scripts
+    - ./scripts:/opt/airflow/project/scripts
     - ./src:/opt/airflow/project/src
     - ./data:/opt/airflow/project/data
     - ./tests:/opt/airflow/project/tests
