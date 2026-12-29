@@ -24,3 +24,8 @@ GOLD_DIR = DATA_DIR / "gold"
 
 FRESHNESS_SLA_DAYS = 7
 MIN_EXPECTED_ROWS = 1
+
+# Plausible band for the USD/BRL rate, used by the Spark range checks and the
+# non-blocking sell-rate-average range warning.
+USD_BRL_MIN = 1.0
+USD_BRL_MAX = 10.0
