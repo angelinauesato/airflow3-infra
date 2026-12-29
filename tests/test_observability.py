@@ -7,6 +7,7 @@ from pathlib import Path
 from ptax_pipeline.observability import (
     Alert,
     build_alerts,
+    console_alerter,
     detect_drift,
     emit_alerts,
     read_history,
@@ -121,3 +122,16 @@ def test_drift_accepts_normal_values() -> None:
 def test_drift_constant_history() -> None:
     result = detect_drift([4.9, 4.9, 4.9, 4.9, 4.9], 5.0)
     assert result.is_anomaly
+
+
+def test_console_alerter_prints_blocking_and_notifying(capsys) -> None:
+    alerts = [
+        Alert(Severity.BLOCKER, "schema", "schema failed"),
+        Alert(Severity.WARNING, "range", "range warning"),
+    ]
+
+    console_alerter(alerts)
+
+    out = capsys.readouterr().out
+    assert "BLOCKING ALERT: schema failed" in out
+    assert "NOTIFYING ALERT: range warning" in out
