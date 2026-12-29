@@ -66,8 +66,13 @@ expected band) is a warning. When in doubt, start as a warning, measure it in
 - Direct pushes to `master` are disabled; every change goes through a pull
   request.
 - The CI workflow (`.github/workflows/ci.yml`) must pass before a pull request
-  can be merged: `ruff` lint, `mypy` type check and `pytest` with coverage.
-- A review from the owner in `CODEOWNERS` is required.
+  can be merged: `ruff` lint, `mypy` type check, `pytest` with coverage and the
+  dry run to Silver; the branch must also be up to date with `master` (strict).
+- Review requirement: this is a solo repository, so the required approving
+  reviews count is 0 — the green CI check is the gate. `CODEOWNERS` still records
+  who is responsible for the code and the review requirement can be turned back
+  on when a second maintainer joins.
+- Force pushes and branch deletion are blocked.
 - The quality gate is part of the test suite, so a rule that is violated is a
   red check, not a comment in code review.
 
