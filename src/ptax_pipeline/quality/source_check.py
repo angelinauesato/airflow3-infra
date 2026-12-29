@@ -150,12 +150,16 @@ def check_freshness(
         try:
             dated.append((parse_date(raw_value), index, raw_value))
         except TransformError as error:
+            details = (
+                f"failed to parse dates: record {index} "
+                f"{date_field}={raw_value!r}: {error}"
+            )
             return CheckResult(
                 name=FRESHNESS_CHECK_NAME,
                 passed=False,
                 metric=None,
                 condition=condition,
-                details=f"failed to parse dates: record {index} {date_field}={raw_value!r}: {error}",
+                details=details,
             )
 
     most_recent, index, raw_value = max(dated, key=lambda item: item[0])

@@ -114,7 +114,9 @@ def test_ingest_period_end_to_end(fake_session: FakeSession, tmp_path: Path) -> 
     assert len(lines) - 1 == 2
 
 
-def test_ingest_period_creates_missing_output_dir(fake_session: FakeSession, tmp_path: Path) -> None:
+def test_ingest_period_creates_missing_output_dir(
+    fake_session: FakeSession, tmp_path: Path
+) -> None:
     destination = ingest_period(
         date(2022, 1, 1),
         date(2022, 1, 2),

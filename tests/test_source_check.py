@@ -82,7 +82,7 @@ def test_schema_detects_both_missing_and_unexpected() -> None:
 
 
 def test_schema_considers_fields_from_every_record() -> None:
-    records = [
+    records: list[dict[str, object]] = [
         {"buy_price": 5.10, "sell_price": 5.11, "quote_datetime": "2026-06-05"},
         {"buy_price": 5.12, "sell_price": 5.13},
     ]

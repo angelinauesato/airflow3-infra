@@ -6,7 +6,7 @@ from pathlib import Path
 
 from .observability import Alert, DriftResult, console_alerter, detect_drift, read_history
 from .quality.criticality import Severity
-from .transform import parse_decimal, parse_date
+from .transform import parse_date, parse_decimal
 
 
 def summarize_silver(

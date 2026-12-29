@@ -1,11 +1,19 @@
 # airflow3-infra — study lab (Airflow 3 + PySpark + Postgres + pgAdmin + MinIO)
 
+[![CI](https://github.com/angelinauesato/airflow3-infra/actions/workflows/ci.yml/badge.svg)](https://github.com/angelinauesato/airflow3-infra/actions/workflows/ci.yml)
+
 Docker stack for studying Airflow 3 and Data Engineering. The `dags/` directory
 is organized **by course/topic**, and each course has its own subdirectory.
 
 ## Course
 
 - [Engenharia de Dados: qualidade de dados e testes automatizados — Alura](https://www.alura.com.br/curso-online-engenharia-de-dados-qualidade-de-dados-e-testes-automatizados)
+
+## Docs
+
+- [`docs/data-contract.md`](docs/data-contract.md) — data contract: identification, silver schema, source/freshness rules, criticality and the rule → code → test map.
+- [`docs/governance.md`](docs/governance.md) — governance: quality gate, blocker vs warning policy, ownership (`CODEOWNERS`), branch protection and what CI runs.
+- [`CODEOWNERS`](CODEOWNERS) — reviewer for every path in the repository.
 
 ## Layout
 
@@ -16,6 +24,11 @@ airflow3-infra/
 ├── Dockerfile                   # Airflow base image with Java 21, PySpark, conda-forge PyArrow
 ├── requirements.txt             # shared Python dependencies (pip)
 ├── .env                         # passwords and keys (never commit)
+├── .github/workflows/ci.yml     # CI: ruff, mypy, pytest with coverage
+├── CODEOWNERS                   # reviewer for every path
+├── docs/
+│   ├── data-contract.md         # data contract and rule → code → test map
+│   └── governance.md            # quality gate, ownership, branch protection
 ├── dags/
 │   └── ptax_quality/            # course: Data Engineering — QA and automated tests
 │       └── ptax_quality_dag.py
