@@ -53,7 +53,25 @@ docker compose up -d --build
 docker compose ps          # wait until everything is Up (postgres/minio "healthy")
 ```
 
-Services and ports:
+## Server stack
+
+`docker-compose.server.yaml` is the server variant: Postgres always on (the shared
+database for the study projects), Airflow 3 and Spark behind profiles, pgAdmin and
+MinIO/RustFS optional, every port bound to `127.0.0.1`, and the Airflow image built
+from `Dockerfile.server` (pip wheels, no conda-forge env):
+
+```bash
+docker compose -f docker-compose.server.yaml up -d                                   # postgres
+docker compose -f docker-compose.server.yaml --profile airflow --profile spark up -d --build
+docker compose -f docker-compose.server.yaml --profile tools up -d                   # + pgAdmin
+docker compose -f docker-compose.server.yaml --profile s3 up -d                      # + MinIO/RustFS
+```
+
+It reuses the same `.env` and the same `postgres-db-volume`, so a server that ran
+the full stack keeps its databases when switching. The desktop keeps using
+`docker compose up -d --build` (full stack, `Dockerfile`).
+
+### Services and ports
 
 | Service         | URL                          |
 | --------------- | ---------------------------- |
