@@ -79,8 +79,20 @@ for `buy_rate`/`sell_rate` outside `[1.0, 10.0]`.
 | Spark checks | `src/ptax_pipeline/quality/spark_validation.py::validate_spark` | `tests/test_spark_validation.py` |
 | Silver construction | `src/ptax_pipeline/silver.py::build_silver` | `tests/test_silver.py::test_build_silver_applies_gate_and_transform` |
 | Gold aggregates | `src/ptax_pipeline/gold.py::build_gold` | `tests/test_gold.py::test_build_gold_aggregates_records_by_month` |
+| Sell rate range warning | `src/ptax_pipeline/metrics.py::build_metric_alerts` | `tests/test_metric_range.py` |
+| Sell rate drift warning | `src/ptax_pipeline/metrics.py::build_metric_alerts` | `tests/test_metric_drift.py` |
 
-## 7. Change process
+## 7. Metric-level alerts (non-blocking)
+
+Metric alerts are reported to operators and recorded in `ptax.jsonl`; they never
+fail the pipeline and never change the gold CSV.
+
+| Alert | Condition | Severity | Implementation |
+| --- | --- | --- | --- |
+| Sell rate range | `sell_rate_avg` outside `[USD_BRL_MIN, USD_BRL_MAX]` = `[1.0, 10.0]` | `warning` | `ptax_pipeline.metrics.build_metric_alerts` (`sell_rate_range`) |
+| Sell rate drift | z-score of `sell_rate_avg` against the recorded runs above 3.0 with at least 5 previous runs | `warning` | `ptax_pipeline.metrics.build_metric_alerts` (`sell_rate_drift`) |
+
+## 8. Change process
 
 1. Open a pull request that changes the rule and this document together.
 2. Bump the contract version when a rule is added, removed or tightened.

@@ -38,7 +38,9 @@ airflow3-infra/
 ├── data/
 │   ├── bronze/ silver/ gold/ quality_results/
 ├── logs/                        # Airflow logs
-├── plugins/ scripts/
+├── plugins/
+├── scripts/
+│   └── dry_run_silver.py        # CI dry run: gate + bronze → silver on synthetic records
 └── pyproject.toml               # pytest (pythonpath=src) + ruff/mypy
 ```
 

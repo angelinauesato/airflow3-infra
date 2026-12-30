@@ -4,6 +4,7 @@ from collections.abc import Callable, Mapping, Sequence
 from datetime import date
 from pathlib import Path
 
+from .config import USD_BRL_MAX, USD_BRL_MIN
 from .observability import Alert, DriftResult, console_alerter, detect_drift, read_history
 from .quality.criticality import Severity
 from .transform import parse_date, parse_decimal
@@ -82,16 +83,36 @@ def build_drift_metrics(drift: DriftResult | None) -> dict[str, object]:
 
 def build_metric_alerts(metrics: Mapping[str, object]) -> list[Alert]:
     """Build non-blocking alerts for metric anomalies."""
-    if metrics.get("sell_rate_drift_anomaly") is not True:
-        return []
-    z_score = metrics.get("sell_rate_drift_z_score")
-    return [
-        Alert(
-            severity=Severity.WARNING,
-            check_name="sell_rate_drift",
-            message=f"sell rate average drift detected (z_score={z_score!r})",
+    alerts: list[Alert] = []
+
+    sell_rate_avg = metrics.get("sell_rate_avg")
+    if (
+        isinstance(sell_rate_avg, (int, float))
+        and not isinstance(sell_rate_avg, bool)
+        and not USD_BRL_MIN <= sell_rate_avg <= USD_BRL_MAX
+    ):
+        alerts.append(
+            Alert(
+                severity=Severity.WARNING,
+                check_name="sell_rate_range",
+                message=(
+                    "sell rate average outside plausible range "
+                    f"[{USD_BRL_MIN}, {USD_BRL_MAX}]: {sell_rate_avg!r}"
+                ),
+            )
         )
-    ]
+
+    if metrics.get("sell_rate_drift_anomaly") is True:
+        z_score = metrics.get("sell_rate_drift_z_score")
+        alerts.append(
+            Alert(
+                severity=Severity.WARNING,
+                check_name="sell_rate_drift",
+                message=f"sell rate average drift detected (z_score={z_score!r})",
+            )
+        )
+
+    return alerts
 
 
 def collect_run_metrics(
