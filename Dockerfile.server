@@ -29,3 +29,10 @@ RUN pip install --no-cache-dir -r /requirements.txt && \
     (pip uninstall -y pyspark-client pyspark || true) && \
     pip install --no-cache-dir --no-deps "pyspark==3.5.9"
 USER root
+
+# dbt (dbt-core + dbt-postgres) in its own venv, isolated from Airflow's deps
+COPY requirements-dbt.txt /requirements-dbt.txt
+RUN python3 -m venv /opt/dbt-venv && \
+    /opt/dbt-venv/bin/pip install --no-cache-dir -r /requirements-dbt.txt && \
+    ln -sf /opt/dbt-venv/bin/dbt /usr/local/bin/dbt && \
+    chmod -R a+rX /opt/dbt-venv

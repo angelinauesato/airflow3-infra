@@ -93,6 +93,22 @@ docker compose exec pipeline pytest tests/test_dag.py
 docker compose exec airflow-scheduler airflow dags test ptax_quality_pipeline 2026-12-23
 ```
 
+## dbt in the stack (study projects)
+
+The Airflow image also carries `dbt-core` + `dbt-postgres` in an isolated venv
+(`/opt/dbt-venv`, `dbt` on `PATH`). On the server, the `dbt` service (profile `dbt`)
+mounts a sibling dbt project (default `../olist`) and points it at the stack's
+Postgres:
+
+```bash
+docker compose -f docker-compose.server.yaml --profile dbt up -d
+docker compose -f docker-compose.server.yaml --profile dbt exec dbt dbt build
+```
+
+Set `OLIST_REPO_PATH` to use another project directory. dbt v2 (Fusion) has no
+Postgres adapter yet, so Postgres projects stay on dbt v1 (`dbt-core` 1.12 +
+`dbt-postgres` 1.11).
+
 ## Adding a new course/topic
 
 1. Create `dags/<pipeline-name>/` (e.g. `dags/ptax_quality/`) and put the DAG `.py`
