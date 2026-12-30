@@ -51,24 +51,23 @@ docker compose up -d --build
 docker compose ps          # wait until everything is Up (postgres/minio "healthy")
 ```
 
-## Minimal server stack
+## Server stack
 
-`docker-compose.server.yaml` runs only Postgres (the shared database for the study
-projects) and an optional pgAdmin, with every port bound to `127.0.0.1`:
+`docker-compose.server.yaml` is the server variant: Postgres always on (the shared
+database for the study projects), Airflow 3 and Spark behind profiles, pgAdmin and
+MinIO/RustFS optional, every port bound to `127.0.0.1`, and the Airflow image built
+from `Dockerfile.server` (pip wheels, no conda-forge env):
 
 ```bash
-docker compose -f docker-compose.server.yaml up -d
-docker compose -f docker-compose.server.yaml --profile tools up -d   # + pgAdmin
+docker compose -f docker-compose.server.yaml up -d                                   # postgres
+docker compose -f docker-compose.server.yaml --profile airflow --profile spark up -d --build
+docker compose -f docker-compose.server.yaml --profile tools up -d                   # + pgAdmin
+docker compose -f docker-compose.server.yaml --profile s3 up -d                      # + MinIO/RustFS
 ```
 
 It reuses the same `.env` and the same `postgres-db-volume`, so a server that ran
-the full stack keeps its databases when switching. The full stack on a server
-instead of the desktop can use the slim image (`Dockerfile.server`, pip wheels,
-no conda-forge env) for CPUs with SSE4.2:
-
-```bash
-AIRFLOW_DOCKERFILE=Dockerfile.server docker compose up -d --build
-```
+the full stack keeps its databases when switching. The desktop keeps using
+`docker compose up -d --build` (full stack, `Dockerfile`).
 
 ### Services and ports
 

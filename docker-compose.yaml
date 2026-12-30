@@ -1,8 +1,6 @@
 x-airflow-common:
   &airflow-common
-  build:
-    context: .
-    dockerfile: ${AIRFLOW_DOCKERFILE:-Dockerfile}
+  build: .
   env_file:
     - .env
   environment:

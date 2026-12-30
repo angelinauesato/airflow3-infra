@@ -1,11 +1,25 @@
 # Slim Airflow image for servers whose CPU can run the PyPI wheels of
 # numpy>=2 and pyarrow (x86-64 with SSE4.2). The desktop's AMD Phenom II has no
 # SSE4.2/AVX, so it keeps using Dockerfile (conda-forge env in /opt/pyarrow-env).
-#
-# Only needed if the Airflow/Spark services of docker-compose.yaml are brought
-# up on the server:
-#   AIRFLOW_DOCKERFILE=Dockerfile.server docker compose up -d --build
 FROM apache/airflow:3.4.0-python3.12
+
+USER root
+
+# Java is needed by PySpark inside the Airflow containers
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+        openjdk-21-jre-headless \
+        procps \
+        curl \
+        ca-certificates && \
+    apt-get clean && \
+    rm -rf /var/lib/apt/lists/*
+
+RUN JAVA_BIN="$(readlink -f /usr/bin/java)" && \
+    ln -sfn "$(dirname "$(dirname "$JAVA_BIN")")" /usr/lib/jvm/default-java && \
+    test -x /usr/lib/jvm/default-java/bin/java
+ENV JAVA_HOME=/usr/lib/jvm/default-java
+ENV PATH="${JAVA_HOME}/bin:${PATH}"
 
 USER airflow
 COPY requirements.txt /requirements.txt
