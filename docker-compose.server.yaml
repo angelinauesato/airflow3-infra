@@ -1,0 +1,39 @@
+# Minimal server stack: Postgres shared by the study projects, plus an optional
+# pgAdmin under the "tools" profile. The desktop keeps using docker-compose.yaml
+# (Airflow 3 + Spark + MinIO/RustFS + pgAdmin + Postgres).
+#
+# Everything is published on 127.0.0.1 only (nothing on the public interface).
+# Run from the repository root:
+#   docker compose -f docker-compose.server.yaml up -d
+#   docker compose -f docker-compose.server.yaml --profile tools up -d   # + pgAdmin
+
+services:
+  postgres:
+    image: postgres:16
+    env_file: .env
+    volumes:
+      - postgres-db-volume:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "airflow"]
+      interval: 5s
+      retries: 5
+    restart: unless-stopped
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    profiles: ["tools"]
+    env_file: .env
+    ports:
+      - "127.0.0.1:5050:80"
+    volumes:
+      - pgadmin-data:/var/lib/pgadmin
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  postgres-db-volume:
+  pgadmin-data:

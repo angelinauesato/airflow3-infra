@@ -1,0 +1,17 @@
+# Slim Airflow image for servers whose CPU can run the PyPI wheels of
+# numpy>=2 and pyarrow (x86-64 with SSE4.2). The desktop's AMD Phenom II has no
+# SSE4.2/AVX, so it keeps using Dockerfile (conda-forge env in /opt/pyarrow-env).
+#
+# Only needed if the Airflow/Spark services of docker-compose.yaml are brought
+# up on the server:
+#   AIRFLOW_DOCKERFILE=Dockerfile.server docker compose up -d --build
+FROM apache/airflow:3.4.0-python3.12
+
+USER airflow
+COPY requirements.txt /requirements.txt
+RUN pip install --no-cache-dir -r /requirements.txt && \
+    # the Spark provider pulls pyspark-client 4.x, which overwrites the
+    # course's pyspark 3.5.9; reinstall the real pyspark
+    (pip uninstall -y pyspark-client pyspark || true) && \
+    pip install --no-cache-dir --no-deps "pyspark==3.5.9"
+USER root

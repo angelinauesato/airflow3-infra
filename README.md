@@ -51,7 +51,26 @@ docker compose up -d --build
 docker compose ps          # wait until everything is Up (postgres/minio "healthy")
 ```
 
-Services and ports:
+## Minimal server stack
+
+`docker-compose.server.yaml` runs only Postgres (the shared database for the study
+projects) and an optional pgAdmin, with every port bound to `127.0.0.1`:
+
+```bash
+docker compose -f docker-compose.server.yaml up -d
+docker compose -f docker-compose.server.yaml --profile tools up -d   # + pgAdmin
+```
+
+It reuses the same `.env` and the same `postgres-db-volume`, so a server that ran
+the full stack keeps its databases when switching. The full stack on a server
+instead of the desktop can use the slim image (`Dockerfile.server`, pip wheels,
+no conda-forge env) for CPUs with SSE4.2:
+
+```bash
+AIRFLOW_DOCKERFILE=Dockerfile.server docker compose up -d --build
+```
+
+### Services and ports
 
 | Service         | URL                          |
 | --------------- | ---------------------------- |
