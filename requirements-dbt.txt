@@ -1,0 +1,4 @@
+# dbt for the study projects (Postgres target). Installed in its own venv
+# (/opt/dbt-venv) so it never conflicts with Airflow's dependencies.
+dbt-core~=1.12.0
+dbt-postgres~=1.11.0

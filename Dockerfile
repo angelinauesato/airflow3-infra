@@ -60,3 +60,10 @@ RUN JAVA_BIN="$(readlink -f /usr/bin/java)" && \
 # containers always resolves to Airflow's pip (conda's pip fails without certifi).
 RUN rm -rf /opt/pyarrow-env/lib/python3.12/site-packages/pip \
            /opt/pyarrow-env/lib/python3.12/site-packages/pip-*.dist-info
+
+# dbt (dbt-core + dbt-postgres) in its own venv, isolated from Airflow's deps
+COPY requirements-dbt.txt /requirements-dbt.txt
+RUN python3 -m venv /opt/dbt-venv && \
+    /opt/dbt-venv/bin/pip install --no-cache-dir -r /requirements-dbt.txt && \
+    ln -sf /opt/dbt-venv/bin/dbt /usr/local/bin/dbt && \
+    chmod -R a+rX /opt/dbt-venv
